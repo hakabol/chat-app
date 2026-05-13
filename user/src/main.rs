@@ -2,7 +2,10 @@ use eframe::egui::{self, Color32};
 use std::sync::Mutex;
 use std::time::Duration;
 
+use axum::{routing::{get, post}, Router};
+
 static TEXT: Mutex<String> = Mutex::new(String::new());
+static MSG: Mutex<String> = Mutex::new(String::new());
 static PRESSED: Mutex<bool> = Mutex::new(false);
 static CHATS: Mutex<Vec<String>> = Mutex::new(vec![]);
 
@@ -83,15 +86,30 @@ impl eframe::App for MyEguiApp {
 }
 
 async fn network(){
-    loop{
-        {
-        let message = TEXT.lock().unwrap();
-        let mut perm = PRESSED.lock().unwrap();
-        if *perm{
-            *perm = false;
-            println!("{}", *message);
-        }
-        }
-        tokio::time::sleep(Duration::from_millis(10)).await;
-    }
+    tokio::spawn(async {
+        loop{
+                {
+                    let message = TEXT.lock().unwrap();
+                    let mut perm = PRESSED.lock().unwrap();
+                    let mut msg = MSG.lock().unwrap();
+                    if *perm{
+                        *perm = false;
+                        println!("{}", *message);
+                        *msg = message.clone();
+                    }
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+
+            }     
+    });
+
+    let app = Router::new().route("/", get(|| async { 
+        let msg = MSG.lock().unwrap();
+        msg.clone()
+    }));
+
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+    
+
 }
