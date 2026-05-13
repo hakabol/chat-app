@@ -1,3 +1,26 @@
-User/target/
-Server/target/
+# Rust build folders
 target/
+
+# Cargo lockfile
+# Keep this for apps/binaries
+# Ignore for libraries only
+# Cargo.lock
+
+# Editor files
+.vscode/
+.idea/
+
+# Neovim/Vim
+*.swp
+*.swo
+*~
+
+# Linux junk
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment files
+.env
