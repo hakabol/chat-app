@@ -1,11 +1,15 @@
-use eframe::egui::{self, Color32};
+use eframe::egui;
 use std::sync::Mutex;
 use std::time::Duration;
 
+<<<<<<< Updated upstream
+=======
+use std::process::Command;
+
 use axum::{routing::{get, post}, Router};
 
+>>>>>>> Stashed changes
 static TEXT: Mutex<String> = Mutex::new(String::new());
-static MSG: Mutex<String> = Mutex::new(String::new());
 static PRESSED: Mutex<bool> = Mutex::new(false);
 static CHATS: Mutex<Vec<String>> = Mutex::new(vec![]);
 
@@ -37,12 +41,20 @@ impl MyEguiApp {
 
 impl eframe::App for MyEguiApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let mut text = "".to_string();
+        let mut perm = false;
+        let mut msg = "".to_string();
+
+    tokio::spawn(async {
+        network(&mut text, &mut perm, &mut msg).await;
+    });
+
         egui::Area::new("messages".into())
             .show(ui, |ui| {
                 let messages = CHATS.lock().unwrap();
                 for message in &*messages{
                     egui::Frame::new()
-                        .fill(Color32::from_rgb(50, 50, 50))
+                        .fill(egui::Color32::from_rgb(50, 50, 50))
                         .show(ui, |ui| {
                             ui.label(message)
                         });
@@ -51,7 +63,6 @@ impl eframe::App for MyEguiApp {
         egui::Area::new("area".into())
             .fixed_pos(egui::pos2(150.0, 950.0))
             .show(ui, |ui|{
-                let mut text = TEXT.lock().unwrap();
                 let mut visuals = ui.visuals().clone();
 
                 let roundness: u8 = 100;
@@ -63,7 +74,7 @@ impl eframe::App for MyEguiApp {
 
                 ui.set_visuals(visuals);
 
-                let inp = egui::TextEdit::multiline(&mut *text)
+                let inp = egui::TextEdit::multiline(&mut text)
                     .desired_width(1500.0)
                     .margin(egui::Margin::symmetric(30, 30))
                     .desired_rows(1)    
@@ -78,14 +89,27 @@ impl eframe::App for MyEguiApp {
                     .add_sized([80.0, 80.0], egui::Button::new("idk"))
                     .clicked() {
                         println!("hello clicky click");
-                        let mut press = PRESSED.lock().unwrap();
-                        *press = true;
+                        perm = true;
                     };
             });
     }
 }
 
+<<<<<<< Updated upstream
 async fn network(){
+    loop{
+        {
+        let message = TEXT.lock().unwrap();
+        let mut perm = PRESSED.lock().unwrap();
+        if *perm{
+            *perm = false;
+            println!("{}", *message);
+        }
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+=======
+async fn network(text: &mut String, perm: &mut bool, msg: &mut String){
     tokio::spawn(async {
         loop{
                 {
@@ -96,13 +120,29 @@ async fn network(){
                         *perm = false;
                         println!("{}", *message);
                         *msg = message.clone();
+
+                        let output = Command::new("curl")
+                            .args([
+                                "-X", "POST",
+                                "https://0.0.0.0:3000",
+                                "-d", &{
+                                    let msg = MSG.lock().unwrap();
+                                    msg.clone()
+                                    }
+                                ])
+                            .output()
+                            .unwrap();
+
+                        println!("{:?}", output);
+
+
                     }
                 }
                 tokio::time::sleep(Duration::from_millis(10)).await;
 
             }     
     });
-
+    /*
     let app = Router::new().route("/", get(|| async { 
         let msg = MSG.lock().unwrap();
         msg.clone()
@@ -110,6 +150,17 @@ async fn network(){
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
-    
+    */
 
+    Command::new("curl")
+        .args([
+            "-X", "POST",
+            "https://0.0.0.0:3000",
+            "-d", &{
+                let msg = MSG.lock().unwrap();
+                msg.clone()
+            }
+        ]);
+
+>>>>>>> Stashed changes
 }
