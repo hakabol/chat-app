@@ -1,5 +1,7 @@
 # Rust build folders
 target/
+Server/target/
+user/target/
 
 # Cargo lockfile
 # Keep this for apps/binaries

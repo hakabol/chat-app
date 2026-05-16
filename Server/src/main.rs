@@ -1,12 +1,6 @@
 use axum::{routing::{post, get}, Router,};
-use serde::{Serialize, Deserialize};
 use serde_json::{Value, json};
 use std::fs;
-
-#[derive(Deserialize, Serialize)]
-struct Chats{
-    msg: String,
-}
 
 #[tokio::main]
 async fn main(){
