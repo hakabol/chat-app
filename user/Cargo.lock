@@ -3419,6 +3419,8 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "eframe",
+ "serde",
+ "serde_json",
  "tokio",
 ]
 
